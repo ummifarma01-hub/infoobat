@@ -9,8 +9,7 @@
     body { margin: 0; padding: 16px; background: #f4f7f9; color: #1e293b; }
     .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
     h1 { margin: 0 0 4px; font-size: 1.5rem; color: #0f172a; }
-    .subtitle { margin: 0 0 12px; color: #64748b; font-size: 0.9rem; }
-    .notice { background: #fef9c3; border-left: 4px solid #eab308; padding: 10px 14px; border-radius: 6px; font-size: 0.85rem; color: #713f12; margin-bottom: 20px; }
+    .subtitle { margin: 0 0 16px; color: #64748b; font-size: 0.9rem; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
     .stat-card { padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; }
     .stat-card span { display: block; font-size: 0.85rem; color: #475569; }
@@ -45,10 +44,7 @@
 <body>
   <div class="container">
     <h1>Informasi Ketersediaan Obat</h1>
-    <p class="subtitle">Daftar dan pemantauan status stok obat — aplikasi simulasi</p>
-    <div class="notice">
-      <strong>Catatan:</strong> Data pada aplikasi ini merupakan data dummy untuk demonstrasi, bukan informasi stok apotek secara langsung dan bukan dasar keputusan klinis.
-    </div>
+    <p class="subtitle">Daftar dan pemantauan status stok obat</p>
 
     <div class="stats">
       <div class="stat-card ok"><span>Obat tersedia</span><strong id="countOk">0</strong></div>
@@ -57,47 +53,45 @@
     </div>
 
     <h2>Tambah Data Obat</h2>
-    <div id="formBox">
-      <input type="hidden" id="editId" value="" />
-      <div class="form-grid">
-        <div>
-          <label for="name">Nama obat *</label>
-          <input type="text" id="name" placeholder="Contoh: Paracetamol 500mg" />
-        </div>
-        <div>
-          <label for="category">Kategori</label>
-          <select id="category">
-            <option value="Obat bebas">Obat bebas</option>
-            <option value="Obat bebas terbatas">Obat bebas terbatas</option>
-            <option value="Obat keras">Obat keras</option>
-            <option value="Vitamin/Suplemen">Vitamin/Suplemen</option>
-            <option value="Alat kesehatan">Alat kesehatan</option>
-          </select>
-        </div>
-        <div>
-          <label for="stock">Jumlah stok (angka) *</label>
-          <input type="number" id="stock" min="0" placeholder="0" />
-        </div>
-        <div>
-          <label for="minStock">Batas stok minimum (angka) *</label>
-          <input type="number" id="minStock" min="0" value="5" />
-        </div>
+    <input type="hidden" id="editId" value="" />
+    <div class="form-grid">
+      <div>
+        <label for="name">Nama obat *</label>
+        <input type="text" id="name" placeholder="Contoh: Paracetamol 500mg" />
       </div>
-      <div class="btn-group">
-        <button type="button" id="saveBtn" class="btn-primary">Simpan Obat</button>
-        <button type="button" id="cancelEdit" class="btn-secondary" style="display:none;">Batal Edit</button>
+      <div>
+        <label for="category">Kategori</label>
+        <select id="category">
+          <option value="Obat bebas">Obat bebas</option>
+          <option value="Obat bebas terbatas">Obat bebas terbatas</option>
+          <option value="Obat keras">Obat keras</option>
+          <option value="Vitamin/Suplemen">Vitamin/Suplemen</option>
+          <option value="Alat kesehatan">Alat kesehatan</option>
+        </select>
       </div>
+      <div>
+        <label for="stock">Jumlah stok (angka) *</label>
+        <input type="number" id="stock" min="0" placeholder="0" />
+      </div>
+      <div>
+        <label for="minStock">Batas stok minimum (angka) *</label>
+        <input type="number" id="minStock" min="0" value="5" />
+      </div>
+    </div>
+    <div class="btn-group">
+      <button type="button" onclick="simpanObat()" class="btn-primary">Simpan Obat</button>
+      <button type="button" id="cancelEdit" onclick="resetForm()" class="btn-secondary" style="display:none;">Batal Edit</button>
     </div>
 
     <h2>Daftar Ketersediaan Obat</h2>
     <div class="toolbar">
-      <div class="filters">
-        <button type="button" class="filter-btn active" data-filter="all">Semua status</button>
-        <button type="button" class="filter-btn" data-filter="ok">Tersedia</button>
-        <button type="button" class="filter-btn" data-filter="low">Stok terbatas</button>
-        <button type="button" class="filter-btn" data-filter="out">Tidak tersedia</button>
+      <div class="filters" id="filterBar">
+        <button type="button" onclick="setFilter('all', this)" class="filter-btn active">Semua status</button>
+        <button type="button" onclick="setFilter('ok', this)" class="filter-btn">Tersedia</button>
+        <button type="button" onclick="setFilter('low', this)" class="filter-btn">Stok terbatas</button>
+        <button type="button" onclick="setFilter('out', this)" class="filter-btn">Tidak tersedia</button>
       </div>
-      <button type="button" id="resetSample" class="btn-secondary">Atur Ulang Data Contoh</button>
+      <button type="button" onclick="resetContoh()" class="btn-secondary">Atur Ulang Data Contoh</button>
     </div>
 
     <div style="overflow-x:auto;">
@@ -120,7 +114,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'simulasi_stok_obat_v2';
+    const STORAGE_KEY = 'simulasi_stok_obat_v3';
     const sampleData = [
       { id: 1, name: 'Paracetamol 500 mg', category: 'Obat bebas', stock: 25, minStock: 5 },
       { id: 2, name: 'Vitamin C 500 mg', category: 'Vitamin/Suplemen', stock: 4, minStock: 5 },
@@ -128,23 +122,18 @@
       { id: 4, name: 'Masker Medis (Box)', category: 'Alat kesehatan', stock: 12, minStock: 5 }
     ];
 
-    function loadData() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? JSON.parse(saved) : [...sampleData];
-      } catch (e) {
-        return [...sampleData];
-      }
+    let drugs = [];
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      drugs = saved ? JSON.parse(saved) : [...sampleData];
+    } catch (e) {
+      drugs = [...sampleData];
     }
-
-    function saveData(data) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {}
-    }
-
-    let drugs = loadData();
     let currentFilter = 'all';
+
+    function saveData() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(drugs)); } catch (e) {}
+    }
 
     function getStatus(stock, minStock) {
       if (stock <= 0) return { code: 'out', label: 'Tidak tersedia' };
@@ -166,7 +155,6 @@
 
       const tbody = document.getElementById('drugTable');
       tbody.innerHTML = '';
-
       const filtered = drugs.filter(d => currentFilter === 'all' || getStatus(d.stock, d.minStock).code === currentFilter);
 
       if (filtered.length === 0) {
@@ -192,18 +180,14 @@
       });
     }
 
-    document.getElementById('saveBtn').addEventListener('click', function () {
+    function simpanObat() {
       const nameVal = document.getElementById('name').value.trim();
       const stockRaw = document.getElementById('stock').value;
       const minStockRaw = document.getElementById('minStock').value;
 
-      if (!nameVal) {
-        alert('Nama obat wajib diisi!');
-        return;
-      }
+      if (!nameVal) { alert('Nama obat wajib diisi!'); return; }
       if (stockRaw === '' || isNaN(Number(stockRaw)) || Number(stockRaw) < 0) {
-        alert('Jumlah stok wajib diisi dengan angka 0 atau lebih!');
-        return;
+        alert('Jumlah stok wajib diisi dengan angka!'); return;
       }
 
       const id = document.getElementById('editId').value;
@@ -222,8 +206,20 @@
       }
 
       resetForm();
-      saveData(drugs);
+      saveData();
       render();
-    });
+    }
 
     function editDrug(id) {
+      const d = drugs.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('editId').value = d.id;
+      document.getElementById('name').value = d.name;
+      document.getElementById('category').value = d.category;
+      document.getElementById('stock').value = d.stock;
+      document.getElementById('minStock').value = d.minStock;
+      document.getElementById('cancelEdit').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteDrug(id) {
